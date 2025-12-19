@@ -1,0 +1,10 @@
+{
+  "crons": [
+    {
+      "path": "/api/ingest",
+      "schedule": "*/1 * * * *"
+    }
+  ]
+}
+
+
