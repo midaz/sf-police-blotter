@@ -96,6 +96,19 @@ export function FeedClient(props: { initial: CallRow[] }) {
     });
   }, [items, priorityFilter, districtFilter, typeFilter]);
 
+  function mergeDedupLatest(first: CallRow[], second: CallRow[], limit = 200): CallRow[] {
+    const seen = new Set<string>();
+    const out: CallRow[] = [];
+    for (const r of [...first, ...second]) {
+      if (!r?.id) continue;
+      if (seen.has(r.id)) continue;
+      seen.add(r.id);
+      out.push(r);
+      if (out.length >= limit) break;
+    }
+    return out;
+  }
+
   function flushPending({ scrollToTop }: { scrollToTop?: boolean } = {}) {
     const pending = pendingRef.current;
     if (!pending.length) return;
@@ -103,8 +116,6 @@ export function FeedClient(props: { initial: CallRow[] }) {
     setPendingCount(0);
 
     setItems((prev) => {
-      const seen = new Set(prev.map((x) => x.id));
-      const merged: CallRow[] = [];
       // Newest first
       const sorted = [...pending].sort((a, b) => {
         const av = a.call_last_updated_at ?? "";
@@ -112,16 +123,8 @@ export function FeedClient(props: { initial: CallRow[] }) {
         if (av === bv) return (b.id ?? "").localeCompare(a.id ?? "");
         return bv.localeCompare(av);
       });
-      for (const r of sorted) {
-        if (seen.has(r.id)) {
-          // Replace existing (upsert-like)
-          continue;
-        }
-        merged.push(r);
-        seen.add(r.id);
-      }
-      const next = [...merged, ...prev];
-      return next.slice(0, 200);
+      // Latest wins: put sorted pending first, then existing items, then dedupe by id.
+      return mergeDedupLatest(sorted, prev, 200);
     });
 
     if (scrollToTop) {
@@ -193,7 +196,7 @@ export function FeedClient(props: { initial: CallRow[] }) {
       const json = await res.json();
       if (!json.ok) throw new Error(json.error ?? "failed to load more");
       const more = (json.data ?? []) as CallRow[];
-      setItems((prev) => [...prev, ...more]);
+      setItems((prev) => mergeDedupLatest(prev, more, 1000)); // allow list to grow for paging
     } finally {
       setLoadingMore(false);
     }
@@ -215,8 +218,15 @@ export function FeedClient(props: { initial: CallRow[] }) {
       <section className="card">
         <div className="row" style={{ marginBottom: 10 }}>
           <div>
-            <div style={{ fontSize: 18, fontWeight: 700 }}>SF 911 Live Feed</div>
-            <div className="muted" style={{ fontSize: 13 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+              <div style={{ fontSize: 18, fontWeight: 700 }}>SF 911 Live Feed</div>
+              <span className="pill">
+                Built by <a href="https://x.com/dev1yer" target="_blank" rel="noreferrer">
+                  @dev1yer
+                </a>
+              </span>
+            </div>
+            <div className="muted" style={{ fontSize: 13, marginTop: 6, lineHeight: "18px" }}>
               Sorted by <code>call_last_updated_at</code>. Showing the latest 200; “Load more” pages older calls.
             </div>
           </div>
@@ -373,7 +383,7 @@ export function FeedClient(props: { initial: CallRow[] }) {
                         {c.priority_final ? `• Priority ${c.priority_final}` : ""}
                       </span>
                     </div>
-                    <div className="muted" style={{ fontSize: 13, marginTop: 4 }}>
+                    <div className="summaryText">
                       {c.llm_summary?.trim()
                         ? c.llm_summary
                         : c.llm_error
@@ -422,7 +432,7 @@ export function FeedClient(props: { initial: CallRow[] }) {
                 : selected.call_type_final_desc) ?? "Unknown"}
               {selected.priority_final ? ` • Priority ${selected.priority_final}` : ""}
             </div>
-            <div className="muted" style={{ marginTop: 8 }}>
+            <div className="summaryText" style={{ marginTop: 8 }}>
               {selected.llm_summary?.trim()
                 ? selected.llm_summary
                 : selected.llm_error

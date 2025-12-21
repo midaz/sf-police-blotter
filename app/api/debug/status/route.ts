@@ -4,7 +4,11 @@ export async function GET() {
   try {
     const supabase = createAdminSupabaseClient();
 
-    const [{ data: state, error: stateErr }, { data: latest, error: latestErr }, { data: pending, error: pendingErr }] =
+    const [
+      { data: state, error: stateErr },
+      { data: latest, error: latestErr },
+      { count: pendingCount, error: pendingErr },
+    ] =
       await Promise.all([
         supabase
           .from("ingestion_state")
@@ -37,7 +41,7 @@ export async function GET() {
       },
       ingestion_state: state ?? null,
       latest_call: latest ?? null,
-      llm_missing_count: pending?.count ?? null,
+      llm_missing_count: pendingCount ?? null,
     });
   } catch (e: any) {
     return Response.json({ ok: false, error: String(e?.message ?? e) }, { status: 500 });

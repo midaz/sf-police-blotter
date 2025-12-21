@@ -5,18 +5,31 @@
   --card: #ffffff;
   --muted: #52607a;
   --text: #0c1222;
+  --text-2: #22304a;
   --border: rgba(15, 23, 42, 0.10);
   --accent: #2f6fff;
+  --tint-1: rgba(47, 111, 255, 0.06);
+  --tint-2: rgba(2, 6, 23, 0.02);
+  --icon-bg: rgba(47, 111, 255, 0.08);
+  --notice-border: rgba(47, 111, 255, 0.35);
+  --notice-bg: rgba(47, 111, 255, 0.08);
 }
 
 html[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #0b1020;
-  --card: #101a33;
-  --muted: #9fb0d0;
-  --text: #e8eeff;
-  --border: rgba(255, 255, 255, 0.08);
-  --accent: #7aa2ff;
+  /* Neutral dark (charcoal) */
+  --bg: #0b0c0f;
+  --card: #111318;
+  --muted: #a1a1aa;
+  --text: #f4f4f5;
+  --text-2: #d4d4d8;
+  --border: rgba(255, 255, 255, 0.10);
+  --accent: #f4f4f5;
+  --tint-1: rgba(255, 255, 255, 0.06);
+  --tint-2: rgba(255, 255, 255, 0.02);
+  --icon-bg: rgba(255, 255, 255, 0.05);
+  --notice-border: rgba(255, 255, 255, 0.18);
+  --notice-bg: rgba(255, 255, 255, 0.05);
 }
 
 * {
@@ -29,8 +42,10 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--text);
-  font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica,
-    Arial, "Apple Color Emoji", "Segoe UI Emoji";
+  font-family: var(--font-sans), ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto,
+    Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+  line-height: 1.35;
+  letter-spacing: -0.01em;
 }
 
 a {
@@ -71,6 +86,8 @@ main {
   border: 1px solid var(--border);
   font-size: 12px;
   color: var(--muted);
+  font-family: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    "Liberation Mono", "Courier New", monospace;
 }
 
 .filterBar {
@@ -82,20 +99,12 @@ main {
   padding: 10px 10px;
   border: 1px solid var(--border);
   border-radius: 14px;
-  background: linear-gradient(
-    180deg,
-    rgba(47, 111, 255, 0.06),
-    rgba(2, 6, 23, 0.02)
-  );
+  background: linear-gradient(180deg, var(--tint-1), var(--tint-2));
   overflow-x: auto;
 }
 
 html[data-theme="dark"] .filterBar {
-  background: linear-gradient(
-    180deg,
-    rgba(122, 162, 255, 0.10),
-    rgba(255, 255, 255, 0.03)
-  );
+  background: linear-gradient(180deg, var(--tint-1), var(--tint-2));
 }
 
 .filterItem {
@@ -158,8 +167,8 @@ html[data-theme="dark"] .select {
   justify-content: space-between;
   gap: 10px;
   padding: 10px 12px;
-  border: 1px solid rgba(47, 111, 255, 0.35);
-  background: rgba(47, 111, 255, 0.08);
+  border: 1px solid var(--notice-border);
+  background: var(--notice-bg);
   border-radius: 14px;
   margin: 12px 0;
 }
@@ -192,6 +201,14 @@ html[data-theme="dark"] .btn:hover {
 
 .callTitle {
   font-weight: 600;
+  letter-spacing: -0.012em;
+}
+
+.summaryText {
+  color: var(--text-2);
+  font-size: 13px;
+  margin-top: 4px;
+  line-height: 1.35;
 }
 
 .callMeta {
@@ -201,6 +218,14 @@ html[data-theme="dark"] .btn:hover {
   margin-top: 6px;
   font-size: 12px;
   color: var(--muted);
+  font-family: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    "Liberation Mono", "Courier New", monospace;
+}
+
+code {
+  font-family: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    "Liberation Mono", "Courier New", monospace;
+  font-size: 0.95em;
 }
 
 @media (max-width: 1060px) {

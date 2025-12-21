@@ -14,7 +14,7 @@ function IconWrap(props: { children: ReactNode; title: string }) {
         justifyContent: "center",
         borderRadius: 10,
         border: "1px solid var(--border)",
-        background: "rgba(47,111,255,0.08)",
+        background: "var(--icon-bg)",
         flex: "0 0 auto",
       }}
     >

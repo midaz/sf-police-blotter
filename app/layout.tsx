@@ -1,15 +1,29 @@
 import type { Metadata } from "next";
 import "./globals.css";
 
+import { Inter, JetBrains_Mono } from "next/font/google";
+
 export const metadata: Metadata = {
   title: "SF 911 Live Feed",
   description: "Realtime-ish feed of SF 911 calls (Socrata + Supabase).",
 };
 
+const inter = Inter({
+  subsets: ["latin"],
+  variable: "--font-sans",
+  display: "swap",
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  variable: "--font-mono",
+  display: "swap",
+});
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
-      <body>
+    <html lang="en" data-theme="light" suppressHydrationWarning>
+      <body className={`${inter.variable} ${jetbrainsMono.variable}`}>
         {/* Prevent theme flash: default is light, but honor saved preference early */}
         <script
           dangerouslySetInnerHTML={{
