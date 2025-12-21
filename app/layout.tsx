@@ -5,7 +5,7 @@ import { Inter, JetBrains_Mono } from "next/font/google";
 
 export const metadata: Metadata = {
   title: "SF 911 Live Feed",
-  description: "Realtime-ish feed of SF 911 calls (Socrata + Supabase).",
+  description: "Realtime feed of SF 911 calls (powered by GPT).",
 };
 
 const inter = Inter({
