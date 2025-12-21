@@ -9,6 +9,11 @@ export const metadata: Metadata = {
   description: "Realtime feed of SF 911 calls (powered by GPT).",
 };
 
+export const viewport = {
+  width: "device-width",
+  initialScale: 1,
+};
+
 const inter = Inter({
   subsets: ["latin"],
   variable: "--font-sans",

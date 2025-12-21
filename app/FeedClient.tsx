@@ -36,6 +36,8 @@ export function FeedClient(props: { initial: CallRow[] }) {
   const [items, setItems] = useState<CallRow[]>(props.initial);
   const [loadingMore, setLoadingMore] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(props.initial[0]?.id ?? null);
+  const [isMobile, setIsMobile] = useState(false);
+  const [sheetOpen, setSheetOpen] = useState(false);
   const [theme, setTheme] = useState<"light" | "dark">(() => {
     if (typeof window === "undefined") return "light";
     return (document.documentElement.getAttribute("data-theme") as any) || "light";
@@ -207,15 +209,119 @@ export function FeedClient(props: { initial: CallRow[] }) {
     ? `https://www.google.com/maps?q=${selectedLatLng.lat},${selectedLatLng.lng}&z=16&output=embed`
     : null;
 
+  // Mobile breakpoint for swapping sidebar -> bottom sheet.
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 1060px)");
+    const apply = () => {
+      const next = mq.matches;
+      setIsMobile(next);
+      if (!next) setSheetOpen(false);
+    };
+    apply();
+    mq.addEventListener?.("change", apply);
+    return () => mq.removeEventListener?.("change", apply);
+  }, []);
+
+  // Lock background scroll when sheet is open.
+  useEffect(() => {
+    if (!sheetOpen) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [sheetOpen]);
+
+  function renderSelectedPanel(opts?: { inSheet?: boolean }) {
+    const inSheet = !!opts?.inSheet;
+    return (
+      <>
+        <div className={inSheet ? "sheetHeader" : undefined} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
+          <div style={{ fontWeight: 700, marginBottom: 10 }}>Selected call</div>
+          {inSheet ? (
+            <button
+              type="button"
+              className="sheetClose"
+              onClick={() => setSheetOpen(false)}
+              aria-label="Close details"
+              title="Close"
+            >
+              <span aria-hidden="true">×</span>
+            </button>
+          ) : null}
+        </div>
+        {!selected ? (
+          <div className="muted">No call selected.</div>
+        ) : (
+          <>
+            <div style={{ fontSize: 16, fontWeight: 700 }}>
+              {(selected.llm_headline?.trim()
+                ? selected.llm_headline
+                : selected.call_type_final_desc) ?? "Unknown"}
+              {selected.priority_final ? ` • Priority ${selected.priority_final}` : ""}
+            </div>
+            <div className="summaryText" style={{ marginTop: 8 }}>
+              {selected.llm_summary?.trim()
+                ? selected.llm_summary
+                : selected.llm_error
+                  ? "LLM summary failed (will retry on next ingest)."
+                  : "Generating summary…"}
+            </div>
+            <div className="muted" style={{ marginTop: 6 }}>
+              {selected.intersection_name ?? "Location suppressed"}
+            </div>
+
+            {(() => {
+              const timeline = [
+                { label: "Received", value: formatWhen(selected.received_datetime) },
+                { label: "Dispatched", value: formatWhen(selected.dispatch_datetime) },
+                { label: "Updated", value: formatWhen(selected.call_last_updated_at) },
+                { label: "Closed", value: formatWhen(selected.close_datetime) },
+              ].filter((x) => !!x.value) as Array<{ label: string; value: string }>;
+
+              return timeline.length ? (
+                <div className="timeline" aria-label="Timeline">
+                  {timeline.map((t, i) => (
+                    <div key={t.label} className="timelineRow">
+                      <div className="timelineLeft">
+                        <div className="timelineDot" />
+                        {i < timeline.length - 1 ? <div className="timelineLine" /> : null}
+                      </div>
+                      <div>
+                        <div className="timelineTitle">{t.label}</div>
+                        <div className="timelineValue">{t.value}</div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="muted" style={{ marginTop: 10 }}>
+                  No timeline timestamps available.
+                </div>
+              );
+            })()}
+
+            <div style={{ marginTop: 12 }}>
+              {mapSrc ? (
+                <iframe
+                  title="map"
+                  src={mapSrc}
+                  style={{ width: "100%", height: inSheet ? 280 : 360, border: "1px solid var(--border)", borderRadius: 12 }}
+                  loading="lazy"
+                />
+              ) : (
+                <div className="muted">No map coordinates available for this call.</div>
+              )}
+            </div>
+          </>
+        )}
+      </>
+    );
+  }
+
   return (
-    <div
-      style={{
-        display: "grid",
-        gridTemplateColumns: "minmax(640px, 1fr) minmax(360px, 420px)",
-        gap: 12,
-      }}
-    >
-      <section className="card">
+    <div className="feedLayout">
+      <section className="card feedMain">
         <div className="row" style={{ marginBottom: 10 }}>
           <div>
             <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
@@ -370,7 +476,10 @@ export function FeedClient(props: { initial: CallRow[] }) {
                   cursor: "pointer",
                   borderColor: c.id === selectedId ? "rgba(122,162,255,0.6)" : "var(--border)",
                 }}
-                onClick={() => setSelectedId(c.id)}
+                onClick={() => {
+                  setSelectedId(c.id);
+                  if (isMobile) setSheetOpen(true);
+                }}
               >
                 <div style={{ display: "flex", gap: 10, alignItems: "flex-start" }}>
                   <CallIcon callTypeDesc={c.call_type_final_desc} callTypeCode={c.call_type_final} />
@@ -420,74 +529,31 @@ export function FeedClient(props: { initial: CallRow[] }) {
         </div>
       </section>
 
-      <aside className="card" style={{ position: "sticky", top: 12, alignSelf: "start" }}>
-        <div style={{ fontWeight: 700, marginBottom: 10 }}>Selected call</div>
-        {!selected ? (
-          <div className="muted">No call selected.</div>
-        ) : (
-          <>
-            <div style={{ fontSize: 16, fontWeight: 700 }}>
-              {(selected.llm_headline?.trim()
-                ? selected.llm_headline
-                : selected.call_type_final_desc) ?? "Unknown"}
-              {selected.priority_final ? ` • Priority ${selected.priority_final}` : ""}
-            </div>
-            <div className="summaryText" style={{ marginTop: 8 }}>
-              {selected.llm_summary?.trim()
-                ? selected.llm_summary
-                : selected.llm_error
-                  ? "LLM summary failed (will retry on next ingest)."
-                  : "Generating summary…"}
-            </div>
-            <div className="muted" style={{ marginTop: 6 }}>
-              {selected.intersection_name ?? "Location suppressed"}
-            </div>
-
-            {(() => {
-              const timeline = [
-                { label: "Received", value: formatWhen(selected.received_datetime) },
-                { label: "Dispatched", value: formatWhen(selected.dispatch_datetime) },
-                { label: "Updated", value: formatWhen(selected.call_last_updated_at) },
-                { label: "Closed", value: formatWhen(selected.close_datetime) },
-              ].filter((x) => !!x.value) as Array<{ label: string; value: string }>;
-
-              return timeline.length ? (
-                <div className="timeline" aria-label="Timeline">
-                  {timeline.map((t, i) => (
-                    <div key={t.label} className="timelineRow">
-                      <div className="timelineLeft">
-                        <div className="timelineDot" />
-                        {i < timeline.length - 1 ? <div className="timelineLine" /> : null}
-                      </div>
-                      <div>
-                        <div className="timelineTitle">{t.label}</div>
-                        <div className="timelineValue">{t.value}</div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <div className="muted" style={{ marginTop: 10 }}>
-                  No timeline timestamps available.
-                </div>
-              );
-            })()}
-
-            <div style={{ marginTop: 12 }}>
-              {mapSrc ? (
-                <iframe
-                  title="map"
-                  src={mapSrc}
-                  style={{ width: "100%", height: 360, border: "1px solid var(--border)", borderRadius: 12 }}
-                  loading="lazy"
-                />
-              ) : (
-                <div className="muted">No map coordinates available for this call.</div>
-              )}
-            </div>
-          </>
-        )}
+      <aside className="card feedSidebar">
+        {renderSelectedPanel()}
       </aside>
+
+      {sheetOpen && isMobile ? (
+        <div
+          className="sheetOverlay"
+          role="presentation"
+          onClick={() => setSheetOpen(false)}
+          onKeyDown={(e) => {
+            if (e.key === "Escape") setSheetOpen(false);
+          }}
+        >
+          <div
+            className="sheet"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Call details"
+            tabIndex={-1}
+            onClick={(e) => e.stopPropagation()}
+          >
+            {renderSelectedPanel({ inSheet: true })}
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }

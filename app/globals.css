@@ -59,6 +59,23 @@ main {
   padding: 24px 16px 64px;
 }
 
+.feedLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 420px);
+  gap: 12px;
+}
+
+.feedMain {
+  min-width: 0;
+}
+
+.feedSidebar {
+  position: sticky;
+  top: 12px;
+  align-self: start;
+  min-width: 0;
+}
+
 .row {
   display: flex;
   align-items: baseline;
@@ -88,6 +105,7 @@ main {
   color: var(--muted);
   font-family: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
     "Liberation Mono", "Courier New", monospace;
+  max-width: 100%;
 }
 
 .filterBar {
@@ -209,6 +227,7 @@ html[data-theme="dark"] .btn:hover {
   font-size: 13px;
   margin-top: 4px;
   line-height: 1.35;
+  overflow-wrap: anywhere;
 }
 
 .callMeta {
@@ -230,8 +249,126 @@ code {
 
 @media (max-width: 1060px) {
   /* Stack columns on smaller screens so the right panel isn't squashed */
-  main > div {
-    grid-template-columns: 1fr !important;
+  .feedLayout {
+    grid-template-columns: 1fr;
+  }
+
+  .feedSidebar {
+    /* On mobile/tablet, we use a bottom sheet instead of an inline sidebar */
+    display: none;
+  }
+}
+
+.callTitle {
+  overflow-wrap: anywhere;
+}
+
+.sheetOverlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(2, 6, 23, 0.55);
+  backdrop-filter: blur(2px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 12px;
+  padding-bottom: calc(12px + env(safe-area-inset-bottom));
+  z-index: 50;
+}
+
+.sheet {
+  width: 100%;
+  max-width: 720px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px 16px 0 0;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.35);
+  max-height: min(85vh, 720px);
+  overflow: auto;
+  padding: 14px;
+}
+
+.sheetHeader {
+  position: sticky;
+  top: 0;
+  background: var(--card);
+  padding-top: 2px;
+  padding-bottom: 6px;
+  margin-bottom: 6px;
+  z-index: 1;
+}
+
+.sheetClose {
+  width: 38px;
+  height: 38px;
+  flex: 0 0 auto;
+  border-radius: 999px;
+  border: 1px solid rgba(2, 6, 23, 0.10);
+  background: rgba(2, 6, 23, 0.06);
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 22px;
+  line-height: 1;
+  box-shadow:
+    0 10px 26px rgba(0, 0, 0, 0.12),
+    0 2px 6px rgba(0, 0, 0, 0.10);
+  transition:
+    transform 120ms ease,
+    background-color 120ms ease,
+    border-color 120ms ease;
+}
+
+html[data-theme="dark"] .sheetClose {
+  border-color: rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.sheetClose:hover {
+  background: rgba(2, 6, 23, 0.09);
+  border-color: rgba(2, 6, 23, 0.18);
+  transform: translateY(-1px);
+}
+
+html[data-theme="dark"] .sheetClose:hover {
+  background: rgba(255, 255, 255, 0.10);
+  border-color: rgba(255, 255, 255, 0.20);
+}
+
+.sheetClose:active {
+  transform: translateY(0px) scale(0.98);
+}
+
+.sheetClose:focus-visible {
+  outline: 2px solid rgba(47, 111, 255, 0.65);
+  outline-offset: 2px;
+}
+
+@media (max-width: 640px) {
+  main {
+    padding: 16px 12px 48px;
+  }
+
+  .row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .filterBar {
+    flex-wrap: wrap;
+    overflow-x: visible;
+  }
+
+  .select {
+    min-width: 140px;
+    max-width: 100%;
+  }
+
+  .pill {
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 }
 
