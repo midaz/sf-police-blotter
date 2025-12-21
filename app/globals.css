@@ -1,4 +1,15 @@
 :root {
+  /* Default to LIGHT */
+  color-scheme: light;
+  --bg: #f7f8fc;
+  --card: #ffffff;
+  --muted: #52607a;
+  --text: #0c1222;
+  --border: rgba(15, 23, 42, 0.10);
+  --accent: #2f6fff;
+}
+
+html[data-theme="dark"] {
   color-scheme: dark;
   --bg: #0b1020;
   --card: #101a33;
@@ -28,7 +39,7 @@ a {
 }
 
 main {
-  max-width: 1080px;
+  max-width: 1240px;
   margin: 0 auto;
   padding: 24px 16px 64px;
 }
@@ -62,9 +73,100 @@ main {
   color: var(--muted);
 }
 
+.filterBar {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 10px;
+  align-items: center;
+  margin: 12px 0 14px;
+  padding: 10px 10px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: linear-gradient(
+    180deg,
+    rgba(47, 111, 255, 0.06),
+    rgba(2, 6, 23, 0.02)
+  );
+  overflow-x: auto;
+}
+
+html[data-theme="dark"] .filterBar {
+  background: linear-gradient(
+    180deg,
+    rgba(122, 162, 255, 0.10),
+    rgba(255, 255, 255, 0.03)
+  );
+}
+
+.filterItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.filterLabel {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.select {
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  border: 1px solid var(--border);
+  background: rgba(2, 6, 23, 0.03);
+  color: var(--text);
+  border-radius: 12px;
+  padding: 10px 34px 10px 12px;
+  font-size: 13px;
+  line-height: 1;
+  outline: none;
+  min-width: 160px;
+  max-width: 220px;
+}
+
+html[data-theme="dark"] .select {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.selectWrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.selectChevron {
+  position: absolute;
+  right: 10px;
+  pointer-events: none;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.filterSpacer {
+  width: 1px;
+  height: 24px;
+  background: var(--border);
+  margin: 0 2px;
+  flex: 0 0 auto;
+}
+
+.newBanner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid rgba(47, 111, 255, 0.35);
+  background: rgba(47, 111, 255, 0.08);
+  border-radius: 14px;
+  margin: 12px 0;
+}
+
 .btn {
   border: 1px solid var(--border);
-  background: rgba(255, 255, 255, 0.04);
+  background: rgba(2, 6, 23, 0.04);
   color: var(--text);
   border-radius: 12px;
   padding: 10px 12px;
@@ -72,6 +174,14 @@ main {
 }
 
 .btn:hover {
+  border-color: rgba(2, 6, 23, 0.25);
+}
+
+html[data-theme="dark"] .btn {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+html[data-theme="dark"] .btn:hover {
   border-color: rgba(255, 255, 255, 0.18);
 }
 
@@ -91,6 +201,95 @@ main {
   margin-top: 6px;
   font-size: 12px;
   color: var(--muted);
+}
+
+@media (max-width: 1060px) {
+  /* Stack columns on smaller screens so the right panel isn't squashed */
+  main > div {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+.timeline {
+  margin-top: 14px;
+  display: grid;
+  gap: 10px;
+}
+
+.timelineRow {
+  display: grid;
+  grid-template-columns: 16px 1fr;
+  gap: 10px;
+}
+
+.timelineLeft {
+  position: relative;
+  display: flex;
+  justify-content: center;
+}
+
+.timelineDot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  background: rgba(122, 162, 255, 0.35);
+  margin-top: 2px;
+}
+
+.timelineLine {
+  position: absolute;
+  top: 14px;
+  bottom: -12px;
+  width: 2px;
+  background: rgba(255, 255, 255, 0.10);
+}
+
+.timelineTitle {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.timelineValue {
+  font-size: 13px;
+  color: var(--text);
+  margin-top: 2px;
+}
+
+.toggle {
+  position: relative;
+  width: 46px;
+  height: 28px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: rgba(2, 6, 23, 0.06);
+  cursor: pointer;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+html[data-theme="dark"] .toggle {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.toggleKnob {
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  margin-left: 3px;
+  transition: transform 140ms ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+}
+
+html[data-theme="dark"] .toggleKnob {
+  transform: translateX(18px);
 }
 
 
