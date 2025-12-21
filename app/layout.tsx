@@ -4,9 +4,38 @@ import "./globals.css";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 
+const siteUrl = "https://sfpoliceblotter.com";
+
 export const metadata: Metadata = {
-  title: "SF 911 Live Feed",
-  description: "Realtime feed of SF 911 calls (powered by GPT).",
+  metadataBase: new URL(siteUrl),
+  title: "SF Police Blotter — SF 911 Live Feed",
+  description: "Realtime feed of San Francisco 911 calls (powered by GPT).",
+  alternates: {
+    canonical: siteUrl,
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
+  },
+  openGraph: {
+    type: "website",
+    url: siteUrl,
+    title: "SF Police Blotter — SF 911 Live Feed",
+    description: "Realtime feed of San Francisco 911 calls (powered by GPT).",
+    siteName: "SF Police Blotter",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "SF Police Blotter — SF 911 Live Feed",
+    description: "Realtime feed of San Francisco 911 calls (powered by GPT).",
+  },
 };
 
 export const viewport = {
