@@ -28,6 +28,7 @@ export type CallRow = {
   llm_model?: string | null;
   llm_updated_at?: string | null;
   llm_error?: string | null;
+  discord_posted_at?: string | null;
 };
 
 

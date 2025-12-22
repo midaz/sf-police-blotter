@@ -37,6 +37,8 @@ create table if not exists public.calls (
   llm_model text,
   llm_updated_at timestamptz,
   llm_error text,
+  -- Discord posting (optional)
+  discord_posted_at timestamptz,
   ingested_at timestamptz not null default now()
 );
 
@@ -46,6 +48,7 @@ alter table public.calls add column if not exists llm_summary text;
 alter table public.calls add column if not exists llm_model text;
 alter table public.calls add column if not exists llm_updated_at timestamptz;
 alter table public.calls add column if not exists llm_error text;
+alter table public.calls add column if not exists discord_posted_at timestamptz;
 
 -- 2) Ingestion cursor (one row per source)
 create table if not exists public.ingestion_state (
@@ -61,6 +64,9 @@ create index if not exists calls_call_last_updated_at_idx
 
 create index if not exists calls_received_datetime_idx
   on public.calls (received_datetime desc, id desc);
+
+create index if not exists calls_discord_posted_at_idx
+  on public.calls (discord_posted_at, received_datetime desc, id desc);
 
 -- RLS: for hackathon MVP, simplest is allow public read
 alter table public.calls enable row level security;

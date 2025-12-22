@@ -1,6 +1,8 @@
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
 import { buildSoqlSince, fetchSocrataCalls } from "@/lib/socrata";
 import { enrichCallWithLlm } from "@/lib/openai";
+import { buildDiscordMessage, postDiscordWebhook } from "@/lib/discord";
+import type { CallRow } from "@/lib/types";
 
 function requireSecret(req: Request) {
   const url = new URL(req.url);
@@ -154,6 +156,55 @@ async function ingest(req: Request) {
       }
     }
 
+    // Discord push (best-effort): post new/unposted calls ASAP (before LLM enrichment)
+    // so the cron stays near-real-time and doesn't wait on OpenAI.
+    const discordWebhook = process.env.DISCORD_WEBHOOK_URL;
+    const maxDiscord = Math.max(
+      0,
+      Math.min(50, Number(process.env.DISCORD_MAX_POSTS_PER_INGEST ?? "20"))
+    );
+    let discordAttempted = 0;
+    let discordPosted = 0;
+    let discordFailed = 0;
+
+    if (discordWebhook && maxDiscord > 0) {
+      const selectForDiscord =
+        "id,cad_number,agency,call_type_final,call_type_final_desc,priority_final,disposition,sensitive_call,intersection_name,intersection_point,analysis_neighborhood,police_district,supervisor_district,call_last_updated_at,received_datetime,llm_headline";
+
+      // Post backlog safely: anything not yet posted will be retried on subsequent cron runs.
+      const { data: toPost, error: toPostErr } = await supabase
+        .from("calls")
+        .select(selectForDiscord)
+        .is("discord_posted_at", null)
+        // Oldest-first so Discord reads chronologically when we drain backlog.
+        .order("received_datetime", { ascending: true, nullsFirst: false })
+        .order("id", { ascending: true })
+        .limit(maxDiscord);
+
+      if (!toPostErr && toPost?.length) {
+        const postedIds: string[] = [];
+        for (const c of toPost as unknown as CallRow[]) {
+          discordAttempted += 1;
+          try {
+            const payload = buildDiscordMessage(c);
+            await postDiscordWebhook(discordWebhook, payload);
+            postedIds.push(c.id);
+            discordPosted += 1;
+          } catch {
+            discordFailed += 1;
+            // leave discord_posted_at null so we retry later
+          }
+        }
+
+        if (postedIds.length) {
+          await supabase
+            .from("calls")
+            .update({ discord_posted_at: new Date().toISOString() })
+            .in("id", postedIds);
+        }
+      }
+    }
+
     // LLM enrich: capped to keep cron fast. If no new rows came in, enrich backlog instead.
     const maxEnrich = Math.max(
       0,
@@ -259,6 +310,13 @@ async function ingest(req: Request) {
       upserted: rows.length,
       enriched,
       enrichFailed,
+      discord: {
+        enabled: !!discordWebhook && maxDiscord > 0,
+        attempted: discordAttempted,
+        posted: discordPosted,
+        failed: discordFailed,
+        maxPerIngest: maxDiscord,
+      },
       soql,
       cursor: maxUpdated,
     });
