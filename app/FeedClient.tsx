@@ -49,6 +49,7 @@ export function FeedClient(props: { initial: CallRow[] }) {
   const [typeFilter, setTypeFilter] = useState<string | null>(null);
 
   const discordInviteUrl = process.env.NEXT_PUBLIC_DISCORD_INVITE_URL;
+  const discordTooltipText = "Join the Discord to get real-time feed updates posted by the bot.";
 
   // Realtime batching: buffer incoming rows and flush in chunks.
   const pendingRef = useRef<CallRow[]>([]);
@@ -333,22 +334,54 @@ export function FeedClient(props: { initial: CallRow[] }) {
                   @dev1yer
                 </a>
               </span>
+              {discordInviteUrl ? (
+                <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+                  <a
+                    className="pill"
+                    href={discordInviteUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    title="Subscribe to the Discord"
+                  >
+                    <span className="pillIcon" aria-hidden="true">
+                      <svg
+                        width="14"
+                        height="14"
+                        viewBox="0 0 24 24"
+                        fill="currentColor"
+                        xmlns="http://www.w3.org/2000/svg"
+                        aria-hidden="true"
+                        focusable="false"
+                      >
+                        <path d="M19.54 0H4.46A4.48 4.48 0 0 0 0 4.53v14.94A4.48 4.48 0 0 0 4.46 24h12.77l-.6-2.09 1.44 1.34 1.36 1.25L24 24V4.53A4.48 4.48 0 0 0 19.54 0ZM15.89 16.84s-.34-.4-.63-.76c1.24-.35 1.71-1.12 1.71-1.12-.39.26-.76.45-1.09.58-.47.2-.92.34-1.37.43-.92.17-1.77.12-2.5-.02-.56-.11-1.04-.26-1.45-.43-.23-.09-.48-.2-.73-.34-.03-.02-.06-.03-.09-.05-.02-.01-.03-.02-.04-.02-.18-.1-.28-.17-.28-.17s.45.75 1.65 1.1c-.29.36-.64.8-.64.8-2.12-.07-2.93-1.46-2.93-1.46 0-3.1 1.38-5.62 1.38-5.62 1.38-1.03 2.69-1 2.69-1l.1.12c-1.73.5-2.53 1.25-2.53 1.25s.21-.11.57-.27c1.04-.46 1.86-.58 2.2-.62.06-.01.11-.02.17-.02.61-.08 1.3-.1 2.02-.02.95.11 1.97.4 3 .99 0 0-.76-.72-2.4-1.22l.14-.16s1.31-.03 2.69 1c0 0 1.38 2.52 1.38 5.62 0 0-.82 1.39-2.95 1.46ZM9.6 12.81c-.55 0-1-.5-1-1.12 0-.62.44-1.12 1-1.12.56 0 1.01.5 1 1.12 0 .62-.44 1.12-1 1.12Zm4.8 0c-.55 0-1-.5-1-1.12 0-.62.44-1.12 1-1.12.56 0 1.01.5 1 1.12 0 .62-.44 1.12-1 1.12Z" />
+                      </svg>
+                    </span>
+                    Subscribe to the Discord
+                  </a>
+                  <span className="tooltipWrap">
+                    <button
+                      type="button"
+                      className="tooltipIcon"
+                      aria-label={discordTooltipText}
+                      title={discordTooltipText}
+                    >
+                      ?
+                    </button>
+                    <span className="tooltipBubble" role="tooltip">
+                      {discordTooltipText}
+                    </span>
+                  </span>
+                </span>
+              ) : null}
             </div>
             <div className="muted" style={{ fontSize: 13, marginTop: 6, lineHeight: "18px" }}>
               Sorted by <code>call_last_updated_at</code>. Showing the latest 200; “Load more” pages older calls.
-              {discordInviteUrl ? (
-                <>
-                  {" "}
-                  Get real-time alerts in{" "}
-                  <a href={discordInviteUrl} target="_blank" rel="noreferrer">
-                    Discord
-                  </a>
-                  .
-                </>
-              ) : null}
             </div>
           </div>
           <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+            <a className="pill" href="https://data.sfgov.org/d/gnap-fj3t" target="_blank" rel="noreferrer">
+              data.sfgov.org
+            </a>
             <button
               className="toggle"
               role="switch"
@@ -368,20 +401,6 @@ export function FeedClient(props: { initial: CallRow[] }) {
                 {theme === "dark" ? "☾" : "☀"}
               </span>
             </button>
-            {discordInviteUrl ? (
-              <a
-                className="pill"
-                href={discordInviteUrl}
-                target="_blank"
-                rel="noreferrer"
-                title="Join Discord for real-time feed updates"
-              >
-                Discord (live)
-              </a>
-            ) : null}
-            <a className="pill" href="https://data.sfgov.org/d/gnap-fj3t" target="_blank" rel="noreferrer">
-              data.sfgov.org
-            </a>
           </div>
         </div>
 
