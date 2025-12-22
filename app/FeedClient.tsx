@@ -48,6 +48,8 @@ export function FeedClient(props: { initial: CallRow[] }) {
   const [districtFilter, setDistrictFilter] = useState<string | null>(null);
   const [typeFilter, setTypeFilter] = useState<string | null>(null);
 
+  const discordInviteUrl = process.env.NEXT_PUBLIC_DISCORD_INVITE_URL;
+
   // Realtime batching: buffer incoming rows and flush in chunks.
   const pendingRef = useRef<CallRow[]>([]);
   const [pendingCount, setPendingCount] = useState(0);
@@ -334,6 +336,16 @@ export function FeedClient(props: { initial: CallRow[] }) {
             </div>
             <div className="muted" style={{ fontSize: 13, marginTop: 6, lineHeight: "18px" }}>
               Sorted by <code>call_last_updated_at</code>. Showing the latest 200; “Load more” pages older calls.
+              {discordInviteUrl ? (
+                <>
+                  {" "}
+                  Get real-time alerts in{" "}
+                  <a href={discordInviteUrl} target="_blank" rel="noreferrer">
+                    Discord
+                  </a>
+                  .
+                </>
+              ) : null}
             </div>
           </div>
           <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
@@ -356,6 +368,17 @@ export function FeedClient(props: { initial: CallRow[] }) {
                 {theme === "dark" ? "☾" : "☀"}
               </span>
             </button>
+            {discordInviteUrl ? (
+              <a
+                className="pill"
+                href={discordInviteUrl}
+                target="_blank"
+                rel="noreferrer"
+                title="Join Discord for real-time feed updates"
+              >
+                Discord (live)
+              </a>
+            ) : null}
             <a className="pill" href="https://data.sfgov.org/d/gnap-fj3t" target="_blank" rel="noreferrer">
               data.sfgov.org
             </a>

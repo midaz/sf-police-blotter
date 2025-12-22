@@ -20,6 +20,7 @@ Copy `env.example` to `.env.local` (Next.js convention) and fill:
 - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
 - `SUPABASE_SERVICE_ROLE_KEY`
 - `INGEST_SECRET`
+- `NEXT_PUBLIC_DISCORD_INVITE_URL` (optional; adds a “Discord (live)” link in the UI)
 - `DISCORD_WEBHOOK_URL` (optional)
 
 ### 3) Run locally
